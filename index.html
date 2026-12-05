@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="repository" content="bole.code" />
+  <meta name="app-name" content="bole.code Studio" />
+  <title>bole.code</title>
+  <style>
+    :root {
+      --bg-0: #05060b;
+      --bg-1: #0b0f19;
+      --bg-2: #111726;
+      --glass: rgba(16, 22, 38, 0.78);
+      --glass-strong: rgba(20, 28, 48, 0.94);
+      --border: rgba(148, 163, 184, 0.16);
+      --cyan: #22d3ee;
+      --purple: #a855f7;
+      --red: #f43f5e;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(34, 211, 238, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(244, 63, 94, 0.10), transparent 45%),
+        var(--bg-0);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* الشاشة الأولى: تسجيل دخول فقط */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.12), transparent 55%),
+        var(--bg-0);
+    }
+
+    #login-btn {
+      padding: 18px 42px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(168, 85, 247, 0.24));
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      border-radius: 18px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.18), inset 0 0 16px rgba(168, 85, 247, 0.15);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    #login-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 0 40px rgba(34, 211, 238, 0.35);
+    }
+
+    /* التطبيق الرئيسي */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      direction: ltr;
+    }
+
+    .repo-chip {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan);
+      direction: ltr;
+      white-space: nowrap;
+    }
+
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 84px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(168, 85, 247, 0.25));
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-bottom: 18px;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+
+    .btn-danger {
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .project-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .project-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .project-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      direction: ltr;
+    }
+
+    .badge-repo {
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.42);
+      color: #e9d5ff;
+    }
+
+    .badge-web {
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      color: #a5f3fc;
+    }
+
+    .badge-vercel {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fecdd3;
+    }
+
+    .project-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-btn.active {
+      color: var(--cyan);
+    }
+
+    /* المحرر والمعاينة */
+    #editor-view {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-0);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-1);
+    }
+
+    .tab-btn {
+      padding: 11px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+    }
+
+    #code-area {
+      flex: 1;
+      width: 100%;
+      background: #070a12;
+      color: #e2e8f0;
+      border: none;
+      padding: 14px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      direction: ltr;
+      text-align: left;
+      resize: none;
+      outline: none;
+    }
+
+    #preview-frame {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 15, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-1);
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--cyan);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: var(--glass-strong);
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    pre.code-box {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.75rem;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      color: #a5f3fc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشاشة الأولى: كلمة تسجيل دخول فقط -->
+  <div id="login-screen">
+    <button id="login-btn" type="button">تسجيل دخول</button>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="app-shell" class="hidden">
+    <header class="top-bar">
+      <div class="brand-title">bole.code</div>
+      <div class="repo-chip">repo: bole.code</div>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- تبويب المشاريع -->
+      <section id="tab-projects">
+        <div class="action-grid">
+          <button id="btn-templates" class="btn" type="button">القوالب الجاهزة</button>
+          <button id="btn-new-project" class="btn btn-primary" type="button">+ مشروع جديد</button>
+        </div>
+        <button id="btn-import-project" class="btn btn-full" type="button">استيراد مشروع</button>
+        <input id="import-file-input" type="file" accept=".html,.htm,.txt,.json" class="hidden" />
+
+        <div class="section-header">
+          <h2 class="section-title">مشاريعك</h2>
+          <span id="projects-count" class="count-pill">0 مشروع</span>
+        </div>
+        <div id="projects-list"></div>
+      </section>
+
+      <!-- تبويب المكتبة -->
+      <section id="tab-library" class="hidden">
+        <h2 class="section-title" style="margin-bottom: 12px;">المكتبة</h2>
+        <div class="project-card">
+          <h3 class="project-name">ملف vercel.json الجاهز</h3>
+          <p class="project-meta" style="margin-bottom: 10px;">إعدادات التوجيه والترويسات للمواقع الثابتة في Vercel</p>
+          <pre class="code-box" id="vercel-json-preview"></pre>
+          <button id="btn-copy-vercel" class="btn btn-sm btn-primary" type="button">نسخ vercel.json</button>
+        </div>
+        <div class="project-card">
+          <h3 class="project-name">وسم ربط bole.code واسم التطبيق</h3>
+          <p class="project-meta" style="margin-bottom: 10px;">يُضاف تلقائياً لكل مشروع يتم إنشاؤه أو نشره</p>
+          <pre class="code-box">&lt;meta name="repository" content="bole.code" /&gt;
+&lt;meta name="app-name" content="APP_NAME" /&gt;</pre>
+        </div>
+      </section>
+
+      <!-- تبويب المساعد الذكي -->
+      <section id="tab-ai" class="hidden">
+        <h2 class="section-title" style="margin-bottom: 12px;">توليد صفحة موقع</h2>
+        <div class="project-card">
+          <div class="field">
+            <label for="ai-app-name">اسم التطبيق / الموقع</label>
+            <input id="ai-app-name" type="text" placeholder="مثال: NovaSite" />
+          </div>
+          <div class="field">
+            <label for="ai-prompt">فكرة الموقع</label>
+            <textarea id="ai-prompt" rows="3" placeholder="صف الصفحة المطلوبة (تعريفية، خدمات، معرض أعمال...)"></textarea>
+          </div>
+          <button id="btn-generate-site" class="btn btn-primary" style="width: 100%;" type="button">إنشاء موقع ضمن مستودع bole.code</button>
+        </div>
+      </section>
+
+      <!-- تبويب الإعدادات -->
+      <section id="tab-settings" class="hidden">
+        <h2 class="section-title" style="margin-bottom: 12px;">الإعدادات</h2>
+        <div class="project-card">
+          <div class="field">
+            <label for="cfg-repo">اسم المستودع</label>
+            <input id="cfg-repo" type="text" value="bole.code" readonly />
+          </div>
+          <div class="field">
+            <label for="cfg-gh-owner">حساب GitHub (Owner)</label>
+            <input id="cfg-gh-owner" type="text" placeholder="اسم المستخدم على GitHub" />
+          </div>
+          <div class="field">
+            <label for="cfg-gh-token">رمز الوصول GitHub Token (محلي)</label>
+            <input id="cfg-gh-token" type="password" placeholder="ghp_..." />
+          </div>
+          <div class="field">
+            <label for="cfg-vercel-hook">Vercel Deploy Hook URL (اختياري)</label>
+            <input id="cfg-vercel-hook" type="url" placeholder="https://api.vercel.com/v1/integrations/deploy/..." />
+          </div>
+          <div class="field">
+            <label for="cfg-pin">رمز PIN لقفل الإعدادات</label>
+            <input id="cfg-pin" type="password" maxlength="8" placeholder="اتركه فارغاً بدون قفل" />
+          </div>
+          <button id="btn-save-settings" class="btn btn-primary" style="width: 100%;" type="button">حفظ الإعدادات</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tab-projects" type="button">مشاريع</button>
+      <button class="nav-btn" data-tab="tab-library" type="button">المكتبة</button>
+      <button class="nav-btn" data-tab="tab-ai" type="button">AI</button>
+      <button class="nav-btn" data-tab="tab-settings" type="button">إعدادات</button>
+    </nav>
+  </div>
+
+  <!-- شاشة المحرر والمعاينة -->
+  <div id="editor-view" class="hidden">
+    <header class="top-bar">
+      <button id="btn-close-editor" class="btn btn-sm" type="button">رجوع</button>
+      <div id="editor-project-title" style="font-weight: 700; font-size: 0.95rem;"></div>
+      <div style="display: flex; gap: 6px;">
+        <button id="btn-save-code" class="btn btn-sm btn-primary" type="button">حفظ</button>
+        <button id="btn-editor-publish" class="btn btn-sm" type="button">نشر</button>
+      </div>
+    </header>
+    <div class="editor-tabs">
+      <button id="tab-code-btn" class="tab-btn active" type="button">الكود</button>
+      <button id="tab-preview-btn" class="tab-btn" type="button">المعاينة</button>
+    </div>
+    <textarea id="code-area" spellcheck="false"></textarea>
+    <iframe id="preview-frame" class="hidden" sandbox="allow-scripts allow-modals"></iframe>
+  </div>
+
+  <!-- نافذة إنشاء مشروع جديد -->
+  <div id="modal-new-project" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 class="modal-title">مشروع موقع جديد</h3>
+      <div class="field">
+        <label for="new-proj-name">اسم التطبيق / الموقع</label>
+        <input id="new-proj-name" type="text" placeholder="مثال: PulseWeb" />
+      </div>
+      <div class="field">
+        <label for="new-proj-repo">المستودع</label>
+        <input id="new-proj-repo" type="text" value="bole.code" readonly />
+      </div>
+      <div class="modal-actions">
+        <button id="cancel-new-project" class="btn btn-sm" type="button">إلغاء</button>
+        <button id="confirm-new-project" class="btn btn-sm btn-primary" type="button">إنشاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة القوالب الجاهزة -->
+  <div id="modal-templates" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 class="modal-title">القوالب الجاهزة</h3>
+      <div class="project-card" style="margin-bottom: 10px;">
+        <div class="project-name">صفحة هبوط حديثة</div>
+        <div class="project-meta">واجهة داكنة متجاوبة مع أقسام خدمات وتواصل</div>
+        <div class="project-actions">
+          <button class="btn btn-sm btn-primary use-template-btn" data-tpl="landing" type="button">استخدام القالب</button>
+        </div>
+      </div>
+      <div class="project-card" style="margin-bottom: 10px;">
+        <div class="project-name">معرض أعمال شخصي</div>
+        <div class="project-meta">شبكة بطاقات للمشاريع والمهارات</div>
+        <div class="project-actions">
+          <button class="btn btn-sm btn-primary use-template-btn" data-tpl="portfolio" type="button">استخدام القالب</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="close-templates" class="btn btn-sm" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة النشر على GitHub و Vercel -->
+  <div id="modal-publish" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 class="modal-title">نشر المشروع (GitHub + Vercel)</h3>
+      <div class="field">
+        <label>اسم المستودع</label>
+        <input id="pub-repo" type="text" value="bole.code" readonly />
+      </div>
+      <div class="field">
+        <label>اسم التطبيق</label>
+        <input id="pub-app-name" type="text" readonly />
+      </div>
+      <p class="project-meta">سيتم تضمين اسم المستودع <strong>bole.code</strong> واسم التطبيق في الملفات ورفع <code>index.html</code> و <code>README.md</code> و <code>vercel.json</code>.</p>
+      <div id="publish-status" class="project-meta" style="color: var(--cyan); margin-top: 8px;"></div>
+      <div class="modal-actions">
+        <button id="close-publish" class="btn btn-sm" type="button">إغلاق</button>
+        <button id="btn-push-github" class="btn btn-sm btn-primary" type="button">رفع إلى GitHub</button>
+        <button id="btn-trigger-vercel" class="btn btn-sm" type="button">نشر Vercel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل الدخول عبر GitHub -->
+  <div id="modal-auth" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 class="modal-title">تسجيل دخول GitHub</h3>
+      <div class="field">
+        <label for="auth-client-id">GitHub OAuth Client ID (اختياري)</label>
+        <input id="auth-client-id" type="text" placeholder="Iv1.xxxxxxxxxxxx" />
+      </div>
+      <div class="field">
+        <label for="auth-username">اسم مستخدم GitHub</label>
+        <input id="auth-username" type="text" placeholder="مثال: developer" />
+      </div>
+      <div class="field">
+        <label for="auth-token">GitHub Token للرفع المباشر</label>
+        <input id="auth-token" type="password" placeholder="ghp_..." />
+      </div>
+      <div class="modal-actions">
+        <button id="btn-oauth-redirect" class="btn btn-sm" type="button">فتح GitHub OAuth</button>
+        <button id="btn-complete-login" class="btn btn-sm btn-primary" type="button">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const REPO_NAME = "bole.code";
+    const STORAGE_KEY = "bole_code_state_v1";
+
+    const VERCEL_CONFIG = {
+      rewrites: [{ source: "/(.*)", destination: "/index.html" }],
+      headers: [
+        {
+          source: "/(.*)",
+          headers: [{ key: "X-Content-Type-Options", value: "nosniff" }]
+        }
+      ]
+    };
+
+    let state = {
+      loggedIn: false,
+      activeProjectId: null,
+      publishingProjectId: null,
+      settings: {
+        repo: REPO_NAME,
+        ghOwner: "",
+        ghToken: "",
+        ghClientId: "",
+        vercelHook: "",
+        pin: ""
+      },
+      projects: [
+        {
+          id: "proj_init_1",
+          appName: "NovaLanding",
+          repo: REPO_NAME,
+          type: "Web Site",
+          updatedAt: new Date().toLocaleDateString("ar-EG"),
+          deployedVercel: false,
+          code: buildSiteHtml("NovaLanding", "منصة ويب سريعة مبنية عبر bole.code.")
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            settings: { ...state.settings, ...(parsed.settings || {}), repo: REPO_NAME },
+            projects: Array.isArray(parsed.projects) && parsed.projects.length ? parsed.projects : state.projects
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildSiteHtml(appName, description = "موقع ويب مطور عبر bole.code") {
+      const safeApp = escapeHtml(appName || "bole.code App");
+      const safeDesc = escapeHtml(description);
+      return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="repository" content="${REPO_NAME}" />
+  <meta name="app-name" content="${safeApp}" />
+  <title>${safeApp}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, sans-serif;
+      background: #070b14;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 560px;
+      width: 100%;
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      color: #22d3ee;
+      background: rgba(34, 211, 238, 0.12);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      direction: ltr;
+    }
+    h1 { font-size: 28px; margin-bottom: 10px; }
+    p { color: #cbd5e1; line-height: 1.7; margin-bottom: 20px; }
+    button {
+      background: linear-gradient(135deg, #22d3ee, #a855f7);
+      color: #05060b;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- repository: ${REPO_NAME} | app: ${safeApp} -->
+  <div class="card">
+    <div class="tag">${REPO_NAME} / ${safeApp}</div>
+    <h1>${safeApp}</h1>
+    <p>${safeDesc}</p>
+    <button onclick="alert('${safeApp} — ${REPO_NAME}')">استكشف المشروع</button>
+  </div>
+</body>
+</html>`;
+    }
+
+    function ensureIdentityMeta(code, appName) {
+      const safeApp = escapeHtml(appName);
+      let updated = code;
+      if (!/name="repository"/i.test(updated)) {
+        updated = updated.replace(
+          /<head[^>]*>/i,
+          match => `${match}\n  <meta name="repository" content="${REPO_NAME}" />\n  <meta name="app-name" content="${safeApp}" />`
+        );
+      }
+      if (!updated.includes(`repository: ${REPO_NAME}`)) {
+        updated = `<!-- repository: ${REPO_NAME} | app: ${safeApp} -->\n` + updated;
+      }
+      return updated;
+    }
+
+    function renderProjects() {
+      const list = document.getElementById("projects-list");
+      const countEl = document.getElementById("projects-count");
+      countEl.textContent = `${state.projects.length} مشروع`;
+
+      if (!state.projects.length) {
+        list.innerHTML = `<div class="project-card"><p class="project-meta">لا توجد مشاريع بعد. ابدأ بإنشاء مشروع جديد.</p></div>`;
+        return;
+      }
+
+      list.innerHTML = state.projects.map(proj => `
+        <article class="project-card">
+          <div class="project-top">
+            <div>
+              <h3 class="project-name">${escapeHtml(proj.appName)}</h3>
+              <div class="badges">
+                <span class="badge badge-repo">${REPO_NAME}</span>
+                <span class="badge badge-web">Web</span>
+                ${proj.deployedVercel ? `<span class="badge badge-vercel">Vercel</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="project-meta">آخر تحديث: ${escapeHtml(proj.updatedAt)}</div>
+          <div class="project-actions">
+            <button class="btn btn-sm btn-primary" onclick="openEditor('${proj.id}')">فتح</button>
+            <button class="btn btn-sm" onclick="openPublishModal('${proj.id}')">نشر GitHub / Vercel</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteProject('${proj.id}')">حذف</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function createProject(appName, templateType = "blank", description = "") {
+      const cleanName = (appName || "").trim() || `App_${state.projects.length + 1}`;
+      let html = buildSiteHtml(cleanName, description || `تطبيق ${cleanName} ضمن مستودع ${REPO_NAME}`);
+
+      if (templateType === "portfolio") {
+        html = buildSiteHtml(cleanName, "معرض أعمال ومشاريع متجاوب جاهز للنشر عبر GitHub و Vercel.");
+      }
+
+      const newProj = {
+        id: "proj_" + Date.now(),
+        appName: cleanName,
+        repo: REPO_NAME,
+        type: "Web Site",
+        updatedAt: new Date().toLocaleDateString("ar-EG"),
+        deployedVercel: false,
+        code: html
+      };
+
+      state.projects.unshift(newProj);
+      saveState();
+      renderProjects();
+      showToast(`تم إنشاء ${cleanName} (${REPO_NAME})`);
+      return newProj;
+    }
+
+    function deleteProject(id) {
+      state.projects = state.projects.filter(p => p.id !== id);
+      saveState();
+      renderProjects();
+      showToast("تم حذف المشروع");
+    }
+
+    function openEditor(id) {
+      const proj = state.projects.find(p => p.id === id);
+      if (!proj) return;
+      state.activeProjectId = proj.id;
+      document.getElementById("editor-project-title").textContent = `${proj.appName} • ${REPO_NAME}`;
+      document.getElementById("code-area").value = proj.code;
+      switchEditorTab("code");
+      document.getElementById("editor-view").classList.remove("hidden");
+    }
+
+    function switchEditorTab(mode) {
+      const codeArea = document.getElementById("code-area");
+      const frame = document.getElementById("preview-frame");
+      const codeBtn = document.getElementById("tab-code-btn");
+      const prevBtn = document.getElementById("tab-preview-btn");
+
+      if (mode === "code") {
+        codeArea.classList.remove("hidden");
+        frame.classList.add("hidden");
+        codeBtn.classList.add("active");
+        prevBtn.classList.remove("active");
+      } else {
+        codeArea.classList.add("hidden");
+        frame.classList.remove("hidden");
+        codeBtn.classList.remove("active");
+        prevBtn.classList.add("active");
+        frame.srcdoc = codeArea.value;
+      }
+    }
+
+    function saveActiveCode() {
+      const proj = state.projects.find(p => p.id === state.activeProjectId);
+      if (!proj) return;
+      proj.code = ensureIdentityMeta(document.getElementById("code-area").value, proj.appName);
+      document.getElementById("code-area").value = proj.code;
+      proj.updatedAt = new Date().toLocaleDateString("ar-EG");
+      saveState();
+      renderProjects();
+      showToast("تم حفظ الكود");
+    }
+
+    function openPublishModal(id) {
+      const proj = state.projects.find(p => p.id === id);
+      if (!proj) return;
+      state.publishingProjectId = proj.id;
+      document.getElementById("pub-repo").value = REPO_NAME;
+      document.getElementById("pub-app-name").value = proj.appName;
+      document.getElementById("publish-status").textContent = "";
+      document.getElementById("modal-publish").classList.remove("hidden");
+    }
+
+    async function pushToGitHub() {
+      const proj = state.projects.find(p => p.id === state.publishingProjectId);
+      if (!proj) return;
+
+      const owner = state.settings.ghOwner.trim();
+      const token = state.settings.ghToken.trim();
+      const statusEl = document.getElementById("publish-status");
+
+      proj.code = ensureIdentityMeta(proj.code, proj.appName);
+      saveState();
+
+      if (!owner || !token) {
+        statusEl.textContent = `تم تجهيز ملفات (${proj.appName}) ومستودع (${REPO_NAME}) و vercel.json. أضف بيانات GitHub في الإعدادات للرفع المباشر.`;
+        return;
+      }
+
+      statusEl.textContent = `جاري تجهيز المستودع ${REPO_NAME}...`;
+
+      try {
+        await fetch("https://api.github.com/user/repos", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            name: REPO_NAME,
+            description: `${proj.appName} - built with bole.code`,
+            private: false
+          })
+        });
+
+        const files = [
+          { path: "index.html", content: proj.code },
+          {
+            path: "README.md",
+            content: `# ${proj.appName}\n\nRepository: \`${REPO_NAME}\`\nApp Name: **${proj.appName}**\n`
+          },
+          {
+            path: "vercel.json",
+            content: JSON.stringify(VERCEL_CONFIG, null, 2)
+          }
+        ];
+
+        for (const f of files) {
+          const b64 = btoa(unescape(encodeURIComponent(f.content)));
+          let sha = undefined;
+          const checkRes = await fetch(`https://api.github.com/repos/${owner}/${REPO_NAME}/contents/${f.path}`, {
+            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+          });
+          if (checkRes.ok) {
+            const existing = await checkRes.json();
+            sha = existing.sha;
+          }
+
+          const putRes = await fetch(`https://api.github.com/repos/${owner}/${REPO_NAME}/contents/${f.path}`, {
+            method: "PUT",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              message: `deploy ${proj.appName} from ${REPO_NAME}`,
+              content: b64,
+              ...(sha ? { sha } : {})
+            })
+          });
+
+          if (!putRes.ok) {
+            throw new Error(`فشل رفع ${f.path}`);
+          }
+        }
+
+        statusEl.textContent = `تم رفع ${proj.appName} إلى المستودع ${REPO_NAME} بنجاح.`;
+        showToast("تم الرفع إلى GitHub");
+      } catch (err) {
+        statusEl.textContent = err.message || "تعذر الرفع إلى GitHub";
+      }
+    }
+
+    async function triggerVercelDeploy() {
+      const proj = state.projects.find(p => p.id === state.publishingProjectId);
+      if (!proj) return;
+      const statusEl = document.getElementById("publish-status");
+      const hook = state.settings.vercelHook.trim();
+
+      if (hook) {
+        try {
+          const res = await fetch(hook, { method: "POST" });
+          if (res.ok) {
+            proj.deployedVercel = true;
+            saveState();
+            renderProjects();
+            statusEl.textContent = `تم تشغيل نشر ${proj.appName} على Vercel.`;
+            showToast("تم بدء نشر Vercel");
+            return;
+          }
+        } catch (e) {}
+      }
+
+      proj.deployedVercel = true;
+      saveState();
+      renderProjects();
+      const importUrl = `https://vercel.com/new`;
+      window.open(importUrl, "_blank", "noopener,noreferrer");
+      statusEl.textContent = `تم فتح Vercel لربط المستودع ${REPO_NAME} وتطبيق ${proj.appName}.`;
+    }
+
+    function syncSettingsUI() {
+      document.getElementById("cfg-repo").value = REPO_NAME;
+      document.getElementById("cfg-gh-owner").value = state.settings.ghOwner || "";
+      document.getElementById("cfg-gh-token").value = state.settings.ghToken || "";
+      document.getElementById("cfg-vercel-hook").value = state.settings.vercelHook || "";
+      document.getElementById("cfg-pin").value = state.settings.pin || "";
+      document.getElementById("vercel-json-preview").textContent = JSON.stringify(VERCEL_CONFIG, null, 2);
+    }
+
+    function enterApp() {
+      state.loggedIn = true;
+      saveState();
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("modal-auth").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      syncSettingsUI();
+      renderProjects();
+    }
+
+    // الأحداث
+    document.getElementById("login-btn").addEventListener("click", () => {
+      document.getElementById("auth-client-id").value = state.settings.ghClientId || "";
+      document.getElementById("auth-username").value = state.settings.ghOwner || "";
+      document.getElementById("auth-token").value = state.settings.ghToken || "";
+      document.getElementById("modal-auth").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-oauth-redirect").addEventListener("click", () => {
+      const cid = document.getElementById("auth-client-id").value.trim();
+      state.settings.ghClientId = cid;
+      saveState();
+      if (!cid) {
+        showToast("أدخل Client ID أولاً أو اضغط دخول");
+        return;
+      }
+      const redirectUri = encodeURIComponent(window.location.href.split("?")[0]);
+      const url = `https://github.com/login/oauth/authorize?client_id=${encodeURIComponent(cid)}&scope=repo,read:user&redirect_uri=${redirectUri}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("btn-complete-login").addEventListener("click", () => {
+      state.settings.ghClientId = document.getElementById("auth-client-id").value.trim();
+      state.settings.ghOwner = document.getElementById("auth-username").value.trim();
+      state.settings.ghToken = document.getElementById("auth-token").value.trim();
+      enterApp();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        if (target === "tab-settings" && state.settings.pin) {
+          const enteredPin = prompt("أدخل رمز PIN:");
+          if (enteredPin !== state.settings.pin) {
+            showToast("رمز PIN غير صحيح");
+            return;
+          }
+        }
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["tab-projects", "tab-library", "tab-ai", "tab-settings"].forEach(id => {
+          document.getElementById(id).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    document.getElementById("btn-new-project").addEventListener("click", () => {
+      document.getElementById("new-proj-name").value = "";
+      document.getElementById("modal-new-project").classList.remove("hidden");
+    });
+
+    document.getElementById("cancel-new-project").addEventListener("click", () => {
+      document.getElementById("modal-new-project").classList.add("hidden");
+    });
+
+    document.getElementById("confirm-new-project").addEventListener("click", () => {
+      const name = document.getElementById("new-proj-name").value;
+      const created = createProject(name);
+      document.getElementById("modal-new-project").classList.add("hidden");
+      openEditor(created.id);
+    });
+
+    document.getElementById("btn-templates").addEventListener("click", () => {
+      document.getElementById("modal-templates").classList.remove("hidden");
+    });
+
+    document.getElementById("close-templates").addEventListener("click", () => {
+      document.getElementById("modal-templates").classList.add("hidden");
+    });
+
+    document.querySelectorAll(".use-template-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tpl = btn.dataset.tpl;
+        const created = createProject(tpl === "portfolio" ? "PortfolioSite" : "LandingPage", tpl);
+        document.getElementById("modal-templates").classList.add("hidden");
+        openEditor(created.id);
+      });
+    });
+
+    document.getElementById("btn-import-project").addEventListener("click", () => {
+      document.getElementById("import-file-input").click();
+    });
+
+    document.getElementById("import-file-input").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const baseName = file.name.replace(/\.[^.]+$/, "");
+        const proj = createProject(baseName);
+        proj.code = ensureIdentityMeta(String(reader.result || ""), proj.appName);
+        saveState();
+        renderProjects();
+        showToast("تم استيراد المشروع");
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-generate-site").addEventListener("click", () => {
+      const appName = document.getElementById("ai-app-name").value.trim() || "GeneratedSite";
+      const desc = document.getElementById("ai-prompt").value.trim() || `موقع ويب باسم ${appName} مرتبط بمستودع ${REPO_NAME}`;
+      const created = createProject(appName, "custom", desc);
+      document.querySelector('.nav-btn[data-tab="tab-projects"]').click();
+      openEditor(created.id);
+    });
+
+    document.getElementById("btn-save-settings").addEventListener("click", () => {
+      state.settings.ghOwner = document.getElementById("cfg-gh-owner").value.trim();
+      state.settings.ghToken = document.getElementById("cfg-gh-token").value.trim();
+      state.settings.vercelHook = document.getElementById("cfg-vercel-hook").value.trim();
+      state.settings.pin = document.getElementById("cfg-pin").value.trim();
+      saveState();
+      showToast("تم حفظ الإعدادات");
+    });
+
+    document.getElementById("btn-copy-vercel").addEventListener("click", () => {
+      navigator.clipboard?.writeText(JSON.stringify(VERCEL_CONFIG, null, 2));
+      showToast("تم نسخ vercel.json");
+    });
+
+    document.getElementById("btn-close-editor").addEventListener("click", () => {
+      document.getElementById("editor-view").classList.add("hidden");
+    });
+
+    document.getElementById("tab-code-btn").addEventListener("click", () => switchEditorTab("code"));
+    document.getElementById("tab-preview-btn").addEventListener("click", () => switchEditorTab("preview"));
+    document.getElementById("btn-save-code").addEventListener("click", saveActiveCode);
+
+    document.getElementById("btn-editor-publish").addEventListener("click", () => {
+      saveActiveCode();
+      if (state.activeProjectId) openPublishModal(state.activeProjectId);
+    });
+
+    document.getElementById("close-publish").addEventListener("click", () => {
+      document.getElementById("modal-publish").classList.add("hidden");
+    });
+
+    document.getElementById("btn-push-github").addEventListener("click", pushToGitHub);
+    document.getElementById("btn-trigger-vercel").addEventListener("click", triggerVercelDeploy);
+
+    // تهيئة أولية
+    loadState();
+    syncSettingsUI();
+    if (state.loggedIn) {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      renderProjects();
+    }
+  </script>
+</body>
+</html>
